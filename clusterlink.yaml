@@ -1,0 +1,30 @@
+apiVersion: platform.confluent.io/v1beta1
+kind: ClusterLink
+metadata:
+  name: strimzi-to-confluent-link
+  namespace: confluent
+spec:
+  sourceKafkaCluster:
+    clusterID: bsZhVlqpRPCgyaCs6qL1Cw
+    bootstrapEndpoint: my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092
+  destinationKafkaCluster:
+    kafkaRestClassRef:
+      name: confluent-rest-class
+      namespace: confluent
+  configs:
+    security.protocol: PLAINTEXT
+    replication.factor: "3"
+    min.insync.replicas: "2"
+  mirrorTopicOptions:
+    autoCreateTopics:
+      enabled: true
+      topicFilters:
+        - filterType: INCLUDE
+          name: "sample-topic-1"
+          patternType: LITERAL
+        - filterType: INCLUDE
+          name: "sample-topic-2"
+          patternType: LITERAL
+        - filterType: INCLUDE
+          name: "sample-topic-3"
+          patternType: LITERAL

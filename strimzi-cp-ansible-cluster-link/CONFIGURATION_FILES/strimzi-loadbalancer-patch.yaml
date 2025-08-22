@@ -1,0 +1,36 @@
+# Strimzi Kafka External LoadBalancer Listener Configuration
+# This patch adds an external listener of type LoadBalancer to expose Strimzi Kafka
+# externally so that Confluent Platform can connect to it.
+
+spec:
+  kafka:
+    listeners:
+    - name: plain
+      port: 9092
+      tls: false
+      type: internal
+    - name: tls
+      port: 9093
+      tls: true
+      type: internal
+    - name: external
+      port: 9094
+      tls: false
+      type: loadbalancer
+      externalAccess:
+        type: loadbalancer
+
+
+# Usage:
+# kubectl patch kafka my-cluster -n kafka --patch-file strimzi-loadbalancer-patch.yaml --type merge
+#
+# This will:
+# 1. Add an external listener on port 9094
+# 2. Configure it as a LoadBalancer service
+# 3. Make Strimzi accessible from outside the Kubernetes cluster
+# 4. Allow Confluent Platform to connect for cluster linking
+#
+# After applying, wait for the LoadBalancer to provision:
+# kubectl get svc my-cluster-kafka-external-bootstrap -n kafka
+#
+# The external IP will be available in the LoadBalancer ingress
