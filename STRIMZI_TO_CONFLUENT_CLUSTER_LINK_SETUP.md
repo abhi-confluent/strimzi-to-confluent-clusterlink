@@ -179,21 +179,18 @@ kubectl get svc -n confluent | grep kafka
 
 The cluster link will use basic authentication to connect to Confluent Platform:
 
-```yaml
-# rest-credential-secret.yaml
-apiVersion: v1
-kind: Secret
-metadata:
-  name: rest-credential
-  namespace: confluent
-type: Opaque
-data:
-  basic.txt: YWRtaW46RGV2ZWxvcGVyMQ==  # "admin:Developer1" in base64
-```
-
-Apply the secret:
+1. Create a file named **basic.txt** with the following content:
+   ```bash
+   cat > basic.txt <<EOF
+   username=admin
+   password=Developer1
+   EOF
+   ```
+2. Create the secret in the confluent namespace:
 ```bash
-kubectl apply -f rest-credential-secret.yaml
+kubectl create secret generic rest-credential \
+  --from-file=basic.txt \
+  -n confluent
 ```
 
 #### 5.2 Create Kafka REST Class
